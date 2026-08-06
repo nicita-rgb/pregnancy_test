@@ -1,0 +1,18 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #76a4f5 50%, #c39bda 100%);
+  min-height: 100vh;
+  color: white;
+}
+
+#root {
+  width: 100%;
+  margin: 0;
+  display: block;
+}
