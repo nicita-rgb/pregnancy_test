@@ -2,12 +2,1416 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,<svg><rect width="100%" height="100%" fill="#667eea"/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Тест на беременность</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --pink: #ff6b9d;
+        --purple: #c850c0;
+        --blue: #4facfe;
+        --aqua: #00f2fe;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        color: #fff;
+        min-height: 100vh;
+        font-family: "Manrope", "Segoe UI", Tahoma, sans-serif;
+        background: linear-gradient(120deg, #5b6ee1 0%, #7c6cf0 25%, #b06ce6 50%, #f073b4 75%, #5fb3ff 100%);
+        background-size: 300% 300%;
+        animation: bgShift 18s ease infinite;
+        overflow-x: hidden;
+      }
+
+      @keyframes bgShift {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      .bg {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(70px);
+        opacity: 0.55;
+        animation: drift 22s ease-in-out infinite;
+      }
+
+      .orb-1 {
+        width: 380px;
+        height: 380px;
+        background: #ff8ac7;
+        top: -140px;
+        left: -120px;
+      }
+
+      .orb-2 {
+        width: 340px;
+        height: 340px;
+        background: #4facfe;
+        bottom: -140px;
+        right: -100px;
+        animation-delay: -6s;
+      }
+
+      .orb-3 {
+        width: 240px;
+        height: 240px;
+        background: #ffd166;
+        top: 40%;
+        left: 55%;
+        opacity: 0.35;
+        animation-delay: -12s;
+      }
+
+      @keyframes drift {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        33% {
+          transform: translate(60px, -40px) scale(1.1);
+        }
+        66% {
+          transform: translate(-40px, 50px) scale(0.95);
+        }
+      }
+
+      .bubble {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.07) 60%);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(20, 10, 60, 0.12);
+        transform-origin: 50% 50%;
+        will-change: transform;
+      }
+
+      .bubble::after {
+        content: "";
+        position: absolute;
+        top: 16%;
+        left: 18%;
+        width: 26%;
+        height: 16%;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.75);
+        transform: rotate(-30deg);
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        max-width: 480px;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 24px 18px;
+      }
+
+      .screen {
+        width: 100%;
+      }
+
+      .screen:not(.hidden) {
+        animation: screenIn 0.6s var(--ease) both;
+      }
+
+      @keyframes screenIn {
+        from {
+          opacity: 0;
+          transform: translateY(26px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .glass {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        backdrop-filter: blur(20px) saturate(140%);
+        border-radius: 30px;
+        box-shadow: 0 25px 60px rgba(25, 10, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .sparkle {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        background: #fff;
+        opacity: 0;
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        animation: twinkle 2.8s ease-in-out infinite;
+        animation-delay: var(--d, 0s);
+        pointer-events: none;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0;
+          transform: scale(0.4) rotate(0deg);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1) rotate(45deg);
+        }
+      }
+
+      .main-screen {
+        padding: 44px 26px 40px;
+        text-align: center;
+      }
+
+      .title {
+        font-family: "Unbounded", "Manrope", sans-serif;
+        font-weight: 700;
+        font-size: 2rem;
+        line-height: 1.2;
+        background: linear-gradient(90deg, #fff 0%, #ffd6ea 25%, #fff 50%, #c9f3ff 75%, #fff 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: shimmer 5s linear infinite;
+      }
+
+      @keyframes shimmer {
+        to {
+          background-position: 200% center;
+        }
+      }
+
+      .subtitle {
+        margin: 14px 0 34px;
+        font-size: 1.02rem;
+        opacity: 0.9;
+      }
+
+      .stick {
+        position: relative;
+        width: 86px;
+        height: 210px;
+        margin: 0 auto;
+        border-radius: 22px 22px 28px 28px;
+        background: linear-gradient(160deg, #ffffff, #dfe6ff);
+        box-shadow: inset 0 -10px 18px rgba(120, 100, 200, 0.22), 0 22px 40px rgba(20, 10, 60, 0.3);
+        animation: float 4.5s ease-in-out infinite;
+      }
+
+      .stick::before {
+        content: "";
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 66px;
+        height: 24px;
+        border-radius: 10px 10px 4px 4px;
+        background: linear-gradient(#d3dcff, #a9b6f5);
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-2deg);
+        }
+        50% {
+          transform: translateY(-12px) rotate(2deg);
+        }
+      }
+
+      .stick-window {
+        position: absolute;
+        top: 42px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 90px;
+        border-radius: 12px;
+        background: #eef2ff;
+        box-shadow: inset 0 2px 6px rgba(60, 40, 140, 0.25);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        align-items: center;
+      }
+
+      .line {
+        display: block;
+        width: 30px;
+        height: 8px;
+        border-radius: 4px;
+      }
+
+      .line.control {
+        background: linear-gradient(90deg, #a7b4ff, #7d8fef);
+      }
+
+      .line.test {
+        background: linear-gradient(90deg, var(--pink), var(--purple));
+        box-shadow: 0 0 12px rgba(255, 107, 157, 0.8);
+        transform: scaleX(0);
+        opacity: 0;
+      }
+
+      .stick.demo .line.test {
+        animation: demoLine 3.6s var(--ease) infinite;
+      }
+
+      @keyframes demoLine {
+        0%,
+        15% {
+          transform: scaleX(0);
+          opacity: 0;
+        }
+        35%,
+        85% {
+          transform: scaleX(1);
+          opacity: 1;
+        }
+        100% {
+          transform: scaleX(0);
+          opacity: 0;
+        }
+      }
+
+      .stick.positive .line.test {
+        animation: lineIn 0.9s var(--ease) 0.7s both;
+      }
+
+      .stick.negative .line.test {
+        box-shadow: none;
+        background: #c9cfea;
+      }
+
+      @keyframes lineIn {
+        from {
+          transform: scaleX(0);
+          opacity: 0;
+        }
+        to {
+          transform: scaleX(1);
+          opacity: 1;
+        }
+      }
+
+      .stick.sm {
+        transform: scale(0.6);
+        margin: -42px auto;
+        animation: stickIn 0.8s var(--ease) both;
+      }
+
+      @keyframes stickIn {
+        from {
+          opacity: 0;
+          transform: scale(0.3) rotate(-12deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(0.6) rotate(0deg);
+        }
+      }
+
+      .hero-stick {
+        position: relative;
+        width: max-content;
+        margin: 0 auto 34px;
+        isolation: isolate;
+      }
+
+      .hero-stick::before {
+        content: "";
+        position: absolute;
+        inset: -40px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 107, 157, 0.55), transparent 65%);
+        filter: blur(8px);
+        animation: glow 3s ease-in-out infinite;
+        z-index: -1;
+      }
+
+      @keyframes glow {
+        0%,
+        100% {
+          opacity: 0.5;
+          transform: scale(0.95);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.08);
+        }
+      }
+
+      .btn {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 999px;
+        padding: 16px 32px;
+        font-family: inherit;
+        font-size: 1.02rem;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        color: #fff;
+        cursor: pointer;
+        transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), background 0.35s;
+      }
+
+      .btn:hover {
+        transform: translateY(-3px);
+      }
+
+      .btn:active {
+        transform: scale(0.97);
+      }
+
+      .btn:focus-visible {
+        outline: 3px solid rgba(255, 255, 255, 0.7);
+        outline-offset: 3px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--pink), var(--purple));
+        box-shadow: 0 12px 28px rgba(200, 80, 192, 0.45);
+      }
+
+      .btn-primary:hover {
+        box-shadow: 0 18px 36px rgba(200, 80, 192, 0.6);
+      }
+
+      .btn-pulse {
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          box-shadow: 0 12px 28px rgba(200, 80, 192, 0.45);
+        }
+        50% {
+          box-shadow: 0 12px 46px rgba(255, 107, 157, 0.8);
+        }
+      }
+
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.38);
+      }
+
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.32);
+      }
+
+      .btn-cyan {
+        background: linear-gradient(135deg, var(--blue), var(--aqua));
+        box-shadow: 0 12px 28px rgba(79, 172, 254, 0.45);
+      }
+
+      .btn-cyan:hover {
+        box-shadow: 0 18px 36px rgba(79, 172, 254, 0.6);
+      }
+
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.55);
+        transform: scale(0);
+        pointer-events: none;
+        animation: ripple 0.7s var(--ease) forwards;
+      }
+
+      @keyframes ripple {
+        from {
+          transform: scale(0);
+          opacity: 0.7;
+        }
+        to {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+
+      .input-screen {
+        padding: 36px 26px 30px;
+      }
+
+      .input-screen h2,
+      .result-screen h2 {
+        font-family: "Unbounded", "Manrope", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+
+      .input-screen h2 {
+        margin-bottom: 6px;
+        text-align: center;
+      }
+
+      .hint {
+        margin-bottom: 26px;
+        text-align: center;
+        font-size: 0.95rem;
+        opacity: 0.85;
+      }
+
+      .field {
+        margin-bottom: 14px;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .field input {
+        width: 100%;
+        padding: 15px 18px;
+        border: none;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.94);
+        color: #2b2350;
+        font-family: inherit;
+        font-size: 1rem;
+        transition: box-shadow 0.3s, transform 0.3s;
+      }
+
+      .field input::placeholder {
+        color: #9a93b8;
+      }
+
+      .field input:focus {
+        outline: none;
+        transform: translateY(-1px);
+        box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.45), 0 10px 24px rgba(0, 0, 0, 0.12);
+      }
+
+      .heart {
+        display: flex;
+        justify-content: center;
+        margin: 4px 0 10px;
+      }
+
+      .heart svg {
+        width: 28px;
+        height: 28px;
+        fill: var(--pink);
+        filter: drop-shadow(0 0 10px rgba(255, 107, 157, 0.8));
+        animation: beat 1.4s ease-in-out infinite;
+      }
+
+      @keyframes beat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        15% {
+          transform: scale(1.25);
+        }
+        30% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.15);
+        }
+      }
+
+      .error {
+        min-height: 1.4em;
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #ffd6e0;
+        text-shadow: 0 2px 10px rgba(80, 0, 60, 0.35);
+      }
+
+      .shake {
+        animation: shake 0.5s var(--ease);
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-10px);
+        }
+        40% {
+          transform: translateX(9px);
+        }
+        60% {
+          transform: translateX(-6px);
+        }
+        80% {
+          transform: translateX(4px);
+        }
+      }
+
+      .buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .buttons .btn {
+        flex: 1;
+      }
+
+      .result-screen {
+        padding: 36px 26px 32px;
+        text-align: center;
+      }
+
+      .result-screen h2 {
+        margin-bottom: 4px;
+      }
+
+      .reveal {
+        animation: riseIn 0.8s var(--ease) both;
+        animation-delay: var(--d, 0s);
+      }
+
+      @keyframes riseIn {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .result-text {
+        margin-bottom: 6px;
+        font-family: "Unbounded", "Manrope", sans-serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .info {
+        margin-top: 8px;
+        font-size: 1rem;
+        opacity: 0.9;
+        line-height: 1.5;
+      }
+
+      .ring-wrap {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 10px auto 4px;
+      }
+
+      .ring-wrap svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+
+      .ring-bg {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.2);
+        stroke-width: 9;
+      }
+
+      .ring-progress {
+        fill: none;
+        stroke-width: 9;
+        stroke-linecap: round;
+        stroke-dasharray: 339.29;
+        stroke-dashoffset: 339.29;
+        filter: drop-shadow(0 0 8px rgba(255, 107, 157, 0.6));
+        transition: stroke-dashoffset 1.6s var(--ease);
+      }
+
+      .ring-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #weeks-num {
+        font-family: "Unbounded", "Manrope", sans-serif;
+        font-size: 3.4rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      #weeks-word {
+        margin-top: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        opacity: 0.9;
+      }
+
+      .chip {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 7px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.2);
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .child-card {
+        margin-top: 22px;
+        padding: 22px 18px 20px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+      }
+
+      .name-label {
+        font-size: 0.95rem;
+        opacity: 0.9;
+      }
+
+      .gender {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 4px 14px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+
+      .gender.girl {
+        background: linear-gradient(90deg, #ff8fb8, #ffb3d1);
+        color: #5a1f3f;
+      }
+
+      .gender.boy {
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+        color: #0d3b5c;
+      }
+
+      .name-value {
+        min-height: 1.3em;
+        margin-top: 12px;
+        font-family: "Unbounded", "Manrope", sans-serif;
+        font-size: 1.7rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, #ffe3ef, #ff6b9d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .name-value.typing::after {
+        content: "";
+        display: inline-block;
+        width: 3px;
+        height: 1.05em;
+        margin-left: 4px;
+        vertical-align: -0.18em;
+        background: #ffe3ef;
+        animation: blink 0.8s steps(2) infinite;
+      }
+
+      @keyframes blink {
+        to {
+          visibility: hidden;
+        }
+      }
+
+      .restart-btn {
+        margin-top: 26px;
+      }
+
+      .confetti {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .piece {
+        position: absolute;
+        top: -30px;
+        border-radius: 3px;
+        animation-name: fall;
+        animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
+        animation-fill-mode: forwards;
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translate3d(0, 0, 0) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin));
+          opacity: 0.9;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 16px 14px;
+        }
+
+        .title {
+          font-size: 1.55rem;
+        }
+
+        .main-screen {
+          padding: 34px 20px 30px;
+        }
+
+        .input-screen,
+        .result-screen {
+          padding: 28px 20px 24px;
+        }
+
+        .result-text {
+          font-size: 1.35rem;
+        }
+
+        .name-value {
+          font-size: 1.4rem;
+        }
+
+        .ring-wrap {
+          width: 170px;
+          height: 170px;
+        }
+      }
+
+      @media (max-width: 375px) {
+        .buttons {
+          flex-direction: column;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div class="bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+      <div id="bubbles"></div>
+    </div>
+
+    <main class="container">
+      <section class="screen glass main-screen" id="main-screen">
+        <span class="sparkle" style="top: 14%; left: 12%; --d: 0s"></span>
+        <span class="sparkle" style="top: 22%; right: 10%; --d: 0.9s"></span>
+        <span class="sparkle" style="bottom: 30%; left: 8%; --d: 1.7s"></span>
+        <span class="sparkle" style="bottom: 18%; right: 14%; --d: 2.3s"></span>
+
+        <div class="hero-stick" aria-hidden="true">
+          <div class="stick demo">
+            <div class="stick-window">
+              <span class="line control"></span>
+              <span class="line test"></span>
+            </div>
+          </div>
+        </div>
+
+        <h1 class="title">Тест на беременность</h1>
+        <p class="subtitle">Быстрый и точный результат</p>
+        <button class="btn btn-primary btn-pulse" id="start-btn">Проверить беременность</button>
+      </section>
+
+      <section class="screen glass input-screen hidden" id="input-screen">
+        <h2>Введите данные</h2>
+        <p class="hint">Имена родителей для персонального результата</p>
+
+        <div class="form" id="form">
+          <div class="field">
+            <label for="mother-name">Имя матери</label>
+            <input type="text" id="mother-name" placeholder="Введите имя..." autocomplete="off" />
+          </div>
+
+          <div class="heart" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 21s-7.5-4.6-9.9-9C.5 8.9 2.2 5 6.1 5c2.3 0 3.7 1.2 5.9 3.4C14.2 6.2 15.6 5 17.9 5c3.9 0 5.6 3.9 4 7-2.4 4.4-9.9 9-9.9 9z" />
+            </svg>
+          </div>
+
+          <div class="field">
+            <label for="father-name">Имя отца</label>
+            <input type="text" id="father-name" placeholder="Введите имя..." autocomplete="off" />
+          </div>
+        </div>
+
+        <p class="error" id="error"></p>
+
+        <div class="buttons">
+          <button class="btn btn-primary" id="submit-btn">Получить результат</button>
+          <button class="btn btn-ghost" id="back-btn">Назад</button>
+        </div>
+      </section>
+
+      <section class="screen glass result-screen hidden" id="result-screen">
+        <span class="sparkle" style="top: 10%; left: 10%; --d: 0.4s"></span>
+        <span class="sparkle" style="top: 16%; right: 12%; --d: 1.4s"></span>
+
+        <h2 class="reveal" style="--d: 0.05s">Результат</h2>
+
+        <div class="stick sm" id="result-stick">
+          <div class="stick-window">
+            <span class="line control"></span>
+            <span class="line test"></span>
+          </div>
+        </div>
+
+        <div class="pregnant hidden" id="pregnant-block">
+          <p class="result-text reveal" style="--d: 0.2s">Вы беременны</p>
+
+          <div class="ring-wrap reveal" style="--d: 0.3s">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ff6b9d" />
+                  <stop offset="1" stop-color="#4facfe" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="60" cy="60" r="54" />
+              <circle class="ring-progress" id="ring" cx="60" cy="60" r="54" stroke="url(#ringGrad)" />
+            </svg>
+            <div class="ring-center">
+              <span id="weeks-num">0</span>
+              <span id="weeks-word">недель</span>
+            </div>
+          </div>
+
+          <span class="chip reveal" style="--d: 0.45s">Первый триместр</span>
+
+          <div class="child-card reveal" style="--d: 0.55s">
+            <p class="name-label">Имя вашего ребенка</p>
+            <span class="gender" id="gender"></span>
+            <p class="name-value" id="child-name"></p>
+          </div>
+        </div>
+
+        <div class="not-pregnant hidden" id="not-pregnant-block">
+          <p class="result-text reveal" style="--d: 0.2s">Не беременна</p>
+          <p class="info reveal" style="--d: 0.35s">Ваш тест показал отрицательный результат.</p>
+        </div>
+
+        <button class="btn btn-cyan restart-btn reveal" style="--d: 0.6s" id="restart-btn">Новый тест</button>
+      </section>
+    </main>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script>
+      const PREGNANCY_CHANCE = 0.7;
+      const MAX_WEEKS = 40;
+      const RING_LENGTH = 2 * Math.PI * 54;
+
+      const GIRL_NAMES = [
+        "Анна", "Мария", "Елена", "София", "Дарья", "Виктория", "Алиса", "Ксения",
+        "Полина", "Милана", "Ева", "Лиза", "Агата", "Раяна", "Диана", "Настя",
+        "Кира", "Ульяна", "Александра", "Анастасия", "Вероника", "Карина", "Вера",
+        "Надежда", "Любовь", "Ольга", "Татьяна", "Наталья", "Ирина", "Светлана",
+        "Юлия", "Екатерина", "Арина", "Варвара", "Василиса", "Ярослава", "Злата",
+        "Камилла", "Элина", "Маргарита", "Регина", "Алина", "Аделина", "Эмилия",
+        "Людмила", "Нина", "Таисия", "Фаина", "Зоя", "Галина", "Антонина", "Марина",
+        "Инна", "Жанна", "Евгения", "Яна", "Майя", "Амина", "Лейла", "Мелисса",
+        "Сабина", "Роксана", "Альбина", "Вика", "Катя", "Даша", "Маша", "Соня",
+        "Оля", "Таня", "Лена", "Ира", "Аня", "Женя", "Сара", "Элла", "Мия",
+        "Стефания", "Дина", "Ангелина", "Рената", "Заира", "Оливия", "Анжелика",
+        "Лилия", "Тамара", "Белла", "Ассоль", "Есения", "Мира", "Ника", "Римма"
+      ];
+
+      const BOY_NAMES = [
+        "Александр", "Максим", "Артём", "Иван", "Дмитрий", "Михаил", "Матвей",
+        "Тимофей", "Егор", "Лев", "Кирилл", "Даниил", "Марк", "Павел", "Роман",
+        "Савелий", "Глеб", "Арсений", "Никита", "Андрей", "Сергей", "Евгений",
+        "Владимир", "Олег", "Фёдор", "Георгий", "Константин", "Ярослав", "Степан",
+        "Богдан", "Руслан", "Тимур", "Ильяс", "Адам", "Ваня", "Миша", "Саша",
+        "Гордей", "Вадим", "Денис", "Игорь", "Юрий", "Виктор", "Борис", "Григорий",
+        "Антон", "Виталий", "Станислав", "Вячеслав", "Алексей", "Леонид", "Филипп",
+        "Пётр", "Назар", "Мирон", "Всеволод", "Игнат", "Прохор", "Емельян", "Демид",
+        "Родион", "Ростислав", "Вениамин", "Лука", "Давид", "Артур", "Эмир", "Рустам",
+        "Ринат", "Ильдар", "Марсель", "Тихон", "Фома", "Оскар", "Самир", "Ислам"
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const SCREENS = ["main-screen", "input-screen", "result-screen"];
+      let typeTimer = null;
+      let confettiTimer = null;
+
+      function showScreen(id) {
+        SCREENS.forEach((screen) => {
+          $(screen).classList.toggle("hidden", screen !== id);
+        });
+      }
+
+      function pick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      function weeksWord(weeks) {
+        return weeks >= 2 && weeks <= 4 ? "недели" : "недель";
+      }
+
+      function showError(message) {
+        $("error").textContent = message;
+        const form = $("form");
+        form.classList.remove("shake");
+        void form.offsetWidth;
+        form.classList.add("shake");
+      }
+
+      const bubbles = [];
+      const pointer = { x: -9999, y: -9999, px: -9999, py: -9999, vx: 0, vy: 0, active: false, pressed: false };
+      let grabbed = null;
+      let grabOffset = { x: 0, y: 0 };
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let physicsTime = 0;
+      let lastFrame = null;
+
+      function applySize(b) {
+        b.el.style.width = `${b.r * 2}px`;
+        b.el.style.height = `${b.r * 2}px`;
+      }
+
+      function spawnBubble(fromBottom) {
+        const r = 4 + Math.random() * 18;
+        return {
+          el: null,
+          r,
+          x: Math.random() * viewW,
+          y: fromBottom ? viewH + r + Math.random() * 80 : Math.random() * viewH,
+          vx: 0,
+          vy: 0,
+          baseVy: -(16 + Math.random() * 26),
+          wobbleAmp: 8 + Math.random() * 22,
+          wobbleFreq: 0.25 + Math.random() * 0.4,
+          phase: Math.random() * Math.PI * 2,
+          scale: 1,
+          angle: 0,
+          hover: 0,
+        };
+      }
+
+      function massOf(b) {
+        return b === grabbed ? 50 : b.r / 10;
+      }
+
+      function updatePhysics(dt) {
+        const hasPointer = pointer.active && pointer.x > -9000;
+
+        if (hasPointer && pointer.px > -9000 && dt > 0) {
+          pointer.vx += ((pointer.x - pointer.px) / dt - pointer.vx) * 0.35;
+          pointer.vy += ((pointer.y - pointer.py) / dt - pointer.vy) * 0.35;
+        } else {
+          pointer.vx = 0;
+          pointer.vy = 0;
+        }
+        pointer.px = pointer.x;
+        pointer.py = pointer.y;
+
+        const reach = pointer.pressed ? 90 : 60;
+
+        for (const b of bubbles) {
+          b.hover = 0;
+          if (b === grabbed) continue;
+
+          const wobble = Math.sin(physicsTime * b.wobbleFreq * Math.PI * 2 + b.phase) * b.wobbleAmp;
+          b.vx += (wobble - b.vx) * 1.4 * dt;
+          b.vy += (b.baseVy - b.vy) * 1.4 * dt;
+
+          if (hasPointer) {
+            const dx = b.x - pointer.x;
+            const dy = b.y - pointer.y;
+            const d = Math.hypot(dx, dy) || 0.001;
+            const R = b.r + reach;
+            if (d < R) {
+              const f = 1 - d / R;
+              const push = ((pointer.pressed ? 1400 : 900) * f) / (b.r / 10);
+              b.vx += (dx / d) * push * dt + pointer.vx * f * 1.2 * dt;
+              b.vy += (dy / d) * push * dt + pointer.vy * f * 1.2 * dt;
+              b.hover = f;
+            }
+          }
+        }
+
+        if (grabbed) {
+          const tx = pointer.x + grabOffset.x;
+          const ty = pointer.y + grabOffset.y;
+          grabbed.vx += ((tx - grabbed.x) * 70 - grabbed.vx * 11) * dt;
+          grabbed.vy += ((ty - grabbed.y) * 70 - grabbed.vy * 11) * dt;
+          grabbed.hover = 1;
+        }
+
+        for (const b of bubbles) {
+          const speed = Math.hypot(b.vx, b.vy);
+          if (speed > 1100) {
+            b.vx *= 1100 / speed;
+            b.vy *= 1100 / speed;
+          }
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+        }
+
+        for (let i = 0; i < bubbles.length; i++) {
+          for (let j = i + 1; j < bubbles.length; j++) {
+            const a = bubbles[i];
+            const c = bubbles[j];
+            const dx = c.x - a.x;
+            const dy = c.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.001;
+            const minDist = a.r + c.r;
+            if (dist >= minDist) continue;
+
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const ma = massOf(a);
+            const mc = massOf(c);
+            const total = ma + mc;
+            const overlap = minDist - dist;
+            a.x -= nx * overlap * (mc / total);
+            a.y -= ny * overlap * (mc / total);
+            c.x += nx * overlap * (ma / total);
+            c.y += ny * overlap * (ma / total);
+
+            const approach = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+            if (approach < 0) {
+              const impulse = (-(1 + 0.6) * approach) / (1 / ma + 1 / mc);
+              a.vx -= (impulse * nx) / ma;
+              a.vy -= (impulse * ny) / ma;
+              c.vx += (impulse * nx) / mc;
+              c.vy += (impulse * ny) / mc;
+            }
+          }
+        }
+
+        for (const b of bubbles) {
+          if (b.x - b.r < 0) {
+            b.x = b.r;
+            b.vx = Math.abs(b.vx) * 0.5;
+          }
+          if (b.x + b.r > viewW) {
+            b.x = viewW - b.r;
+            b.vx = -Math.abs(b.vx) * 0.5;
+          }
+          if (b.y + b.r > viewH) {
+            b.y = viewH - b.r;
+            b.vy = -Math.abs(b.vy) * 0.5;
+          }
+          if (b.y + b.r < 0) {
+            if (b === grabbed) {
+              b.y = b.r;
+            } else {
+              const fresh = spawnBubble(true);
+              fresh.el = b.el;
+              Object.assign(b, fresh);
+              applySize(b);
+            }
+          }
+        }
+      }
+
+      function renderBubbles() {
+        for (const b of bubbles) {
+          const speed = Math.hypot(b.vx, b.vy);
+          if (speed > 25) b.angle = Math.atan2(b.vy, b.vx);
+          const stretch = 1 + Math.min(speed / 900, 0.2);
+          const target = b === grabbed ? 1.2 : 1 + b.hover * 0.12;
+          b.scale += (target - b.scale) * 0.2;
+          b.el.style.transform =
+            `translate3d(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px, 0) ` +
+            `rotate(${b.angle.toFixed(3)}rad) ` +
+            `scale(${(stretch * b.scale).toFixed(3)}, ${(b.scale / stretch).toFixed(3)})`;
+        }
+      }
+
+      function frame(now) {
+        if (lastFrame === null) lastFrame = now;
+        const dt = Math.min((now - lastFrame) / 1000, 1 / 30);
+        lastFrame = now;
+        physicsTime += dt;
+        updatePhysics(dt);
+        renderBubbles();
+        requestAnimationFrame(frame);
+      }
+
+      function bindBubbleInput() {
+        window.addEventListener("pointermove", (e) => {
+          pointer.x = e.clientX;
+          pointer.y = e.clientY;
+          if (e.pointerType === "mouse") pointer.active = true;
+        });
+
+        window.addEventListener("pointerdown", (e) => {
+          pointer.x = e.clientX;
+          pointer.y = e.clientY;
+          pointer.pressed = true;
+          pointer.active = true;
+
+          const pad = e.pointerType === "mouse" ? 4 : 20;
+          let best = null;
+          let bestDist = Infinity;
+          for (const b of bubbles) {
+            const d = Math.hypot(b.x - e.clientX, b.y - e.clientY);
+            if (d < b.r + pad && d < bestDist) {
+              best = b;
+              bestDist = d;
+            }
+          }
+          if (best) {
+            grabbed = best;
+            grabOffset = { x: best.x - e.clientX, y: best.y - e.clientY };
+          }
+        });
+
+        const release = (e) => {
+          pointer.pressed = false;
+          pointer.active = e.pointerType === "mouse";
+          grabbed = null;
+        };
+        window.addEventListener("pointerup", release);
+        window.addEventListener("pointercancel", release);
+
+        document.documentElement.addEventListener("pointerleave", () => {
+          if (!pointer.pressed) pointer.active = false;
+        });
+
+        window.addEventListener("touchmove", (e) => {
+          if (grabbed) e.preventDefault();
+        }, { passive: false });
+
+        window.addEventListener("resize", () => {
+          viewW = window.innerWidth;
+          viewH = window.innerHeight;
+        });
+      }
+
+      function initBubbles() {
+        const box = $("bubbles");
+        const count = viewW < 600 ? 16 : 28;
+        for (let i = 0; i < count; i++) {
+          const b = spawnBubble(false);
+          b.el = document.createElement("span");
+          b.el.className = "bubble";
+          applySize(b);
+          box.appendChild(b.el);
+          bubbles.push(b);
+        }
+        bindBubbleInput();
+        requestAnimationFrame(frame);
+      }
+
+      function launchConfetti() {
+        const colors = ["#ff6b9d", "#c850c0", "#4facfe", "#00f2fe", "#ffd166", "#7cf5c4", "#ffffff"];
+        const box = $("confetti");
+        box.innerHTML = "";
+        for (let i = 0; i < 90; i++) {
+          const piece = document.createElement("i");
+          piece.className = "piece";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.width = `${6 + Math.random() * 6}px`;
+          piece.style.height = `${10 + Math.random() * 8}px`;
+          piece.style.background = pick(colors);
+          piece.style.animationDuration = `${2.4 + Math.random() * 2.2}s`;
+          piece.style.animationDelay = `${Math.random() * 0.6}s`;
+          piece.style.setProperty("--spin", `${Math.random() * 720 - 360}deg`);
+          piece.style.setProperty("--drift", `${Math.random() * 160 - 80}px`);
+          box.appendChild(piece);
+        }
+        clearTimeout(confettiTimer);
+        confettiTimer = setTimeout(() => {
+          box.innerHTML = "";
+        }, 5000);
+      }
+
+      function animateWeeks(weeks) {
+        const ring = $("ring");
+        ring.style.transition = "none";
+        ring.style.strokeDasharray = RING_LENGTH;
+        ring.style.strokeDashoffset = RING_LENGTH;
+        void ring.getBoundingClientRect();
+        ring.style.transition = "";
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            ring.style.strokeDashoffset = RING_LENGTH * (1 - weeks / MAX_WEEKS);
+          });
+        });
+
+        const number = $("weeks-num");
+        const start = performance.now();
+        const frame = (now) => {
+          const progress = Math.min((now - start) / 1400, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          number.textContent = Math.round(weeks * eased);
+          if (progress < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }
+
+      function typeName(name) {
+        const el = $("child-name");
+        let i = 0;
+        clearTimeout(typeTimer);
+        el.textContent = "";
+        el.classList.add("typing");
+        const step = () => {
+          i += 1;
+          el.textContent = name.slice(0, i);
+          if (i < name.length) {
+            typeTimer = setTimeout(step, 110);
+          } else {
+            el.classList.remove("typing");
+          }
+        };
+        typeTimer = setTimeout(step, 1000);
+      }
+
+      function showResult() {
+        const pregnant = Math.random() < PREGNANCY_CHANCE;
+        const stick = $("result-stick");
+
+        stick.classList.toggle("positive", pregnant);
+        stick.classList.toggle("negative", !pregnant);
+        $("pregnant-block").classList.toggle("hidden", !pregnant);
+        $("not-pregnant-block").classList.toggle("hidden", pregnant);
+
+        clearTimeout(typeTimer);
+        clearTimeout(confettiTimer);
+        $("confetti").innerHTML = "";
+
+        if (pregnant) {
+          const weeks = Math.floor(Math.random() * 9) + 2;
+          const isBoy = Math.random() < 0.5;
+          const gender = $("gender");
+
+          $("weeks-word").textContent = weeksWord(weeks);
+          gender.textContent = isBoy ? "Мальчик" : "Девочка";
+          gender.className = `gender ${isBoy ? "boy" : "girl"}`;
+          animateWeeks(weeks);
+          typeName(pick(isBoy ? BOY_NAMES : GIRL_NAMES));
+          setTimeout(launchConfetti, 1100);
+        }
+
+        showScreen("result-screen");
+      }
+
+      document.querySelectorAll(".btn").forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+          const rect = btn.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height) * 1.2;
+          const ripple = document.createElement("span");
+          ripple.className = "ripple";
+          ripple.style.width = `${size}px`;
+          ripple.style.height = `${size}px`;
+          ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+          ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+          btn.appendChild(ripple);
+          ripple.addEventListener("animationend", () => ripple.remove());
+        });
+      });
+
+      $("start-btn").addEventListener("click", () => {
+        $("error").textContent = "";
+        showScreen("input-screen");
+      });
+
+      $("back-btn").addEventListener("click", () => showScreen("main-screen"));
+
+      $("submit-btn").addEventListener("click", () => {
+        const nameRegex = /^[a-zA-Zа-яА-ЯёЁ\s]*$/;
+        const mother = $("mother-name").value;
+        const father = $("father-name").value;
+
+        if (!nameRegex.test(mother) || !nameRegex.test(father)) {
+          showError("Имя должно содержать только буквы");
+          return;
+        }
+
+        if (mother.trim() === "" || father.trim() === "") {
+          showError("Пожалуйста, введите оба имени");
+          return;
+        }
+
+        $("error").textContent = "";
+        showResult();
+      });
+
+      $("restart-btn").addEventListener("click", () => {
+        clearTimeout(typeTimer);
+        clearTimeout(confettiTimer);
+        $("confetti").innerHTML = "";
+        $("mother-name").value = "";
+        $("father-name").value = "";
+        $("error").textContent = "";
+        showScreen("main-screen");
+      });
+
+      initBubbles();
+    </script>
   </body>
 </html>
